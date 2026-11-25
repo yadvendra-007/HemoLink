@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>HemoLink | Blood Bank &amp; Donor Network</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&family=Fraunces:wght@400;600;700&display=swap">
+  <style>
+    :root{--bg:#f3ede2;--ink:#1a1714;--card:#fffaf0;--line:#ddd3c1;--muted:#7a6f60;--acc:#c8321e;--acc2:#1f6f5c;--warn:#a8680f;--fh:Fraunces,Georgia,serif;--fb:"DM Sans",system-ui,sans-serif}
+    @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14110e;--ink:#f1e9da;--card:#1e1a16;--line:#3a332b;--muted:#a1957f;--acc:#ff6b4a;--acc2:#4fc3a1;--warn:#e5b34a}}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--fb)}
+    .bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:18px;padding:14px 5vw;flex-wrap:wrap}
+    .logo{font:700 24px var(--fh);letter-spacing:-.5px}.logo b{color:var(--acc)}
+    .nav{display:flex;gap:4px;flex:1;overflow-x:auto}
+    .nav button{border:0;background:none;color:var(--muted);font:600 13px var(--fb);padding:9px 14px;border-radius:99px;cursor:pointer;white-space:nowrap}
+    .nav button.active{background:var(--ink);color:var(--bg)}.nav button:hover:not(.active){color:var(--ink)}
+    .userpill{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:10px}
+    .wrap{max-width:1200px;margin:0 auto;padding:30px 5vw 60px}.page{display:none}.page.active{display:block}
+    .kicker{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--acc);font-weight:700;margin:0 0 10px}
+    .hero{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:end;padding-bottom:30px;border-bottom:2px solid var(--ink);margin-bottom:28px}
+    .hero h2{font:600 clamp(38px,5.5vw,66px)/.98 var(--fh);letter-spacing:-2px;margin:0 0 14px}.hero h2 em{color:var(--acc);font-weight:400}
+    .lede{color:var(--muted);max-width:46ch;margin:0 0 18px}
+    .statrow{display:grid;grid-template-columns:1fr 1fr;gap:0}.statrow div{padding:12px 0;border-top:1px solid var(--line)}
+    .statrow strong{display:block;font:600 44px/1 var(--fh);letter-spacing:-2px}.statrow span{font-size:12px;color:var(--muted)}
+    .cols{display:grid;grid-template-columns:1.4fr 1fr;gap:32px;margin-bottom:30px}
+    h3{font:600 21px var(--fh);margin:0 0 14px;letter-spacing:-.3px}
+    .phead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+    .phead h2{font:600 38px/1 var(--fh);letter-spacing:-1.2px;margin:0 0 6px}.phead p,.sub{color:var(--muted);margin:0;font-size:13px}
+    .btn{background:var(--acc);color:#fff;border:0;border-radius:99px;padding:10px 18px;font:700 13px var(--fb);cursor:pointer}
+    .btn.secondary{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}.btn:hover{filter:brightness(1.08)}
+    .bars{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+    .blood{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}.blood b{font:600 28px var(--fh);color:var(--acc)}
+    .track{height:4px;background:var(--line);border-radius:9px;margin:8px 0}.track i{display:block;height:100%;background:var(--acc);border-radius:9px}
+    .blood small{color:var(--muted);font-size:11px}
+    #act{border-left:2px solid var(--line);margin-left:6px}
+    .activity{position:relative;padding:0 0 14px 18px;font-size:13px}.activity::before{content:"";position:absolute;left:-6px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--acc);border:2px solid var(--bg)}
+    .activity small{display:block;color:var(--muted);font-size:11px}
+    .panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px}
+    .tablehead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}.tablehead h3{margin:0}
+    table,tbody{display:block;width:100%}
+    tr{display:grid;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 16px;margin-bottom:8px;font-size:13px}
+    td{display:block;border:0;padding:0}td[colspan]{grid-column:1/-1;color:var(--muted)}td small{color:var(--muted);font-size:11px}
+    #donorRows tr{grid-template-columns:1.8fr .6fr .8fr 1.2fr 1.4fr 2fr}
+    #requestRows tr{grid-template-columns:.9fr .7fr 1.8fr .7fr .8fr 1.3fr 1fr 2.2fr}
+    #bankRows tr{grid-template-columns:1.6fr 1fr .7fr 2.2fr 1.6fr}
+    .tag{display:inline-block;background:color-mix(in srgb,var(--acc2) 16%,transparent);color:var(--acc2);padding:4px 10px;border-radius:99px;font-size:11px;font-weight:700}
+    .tag.warn{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}.tag.red{background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc)}.tag.grey{background:var(--line);color:var(--muted)}
+    .mini{border:1px solid var(--line);background:none;color:var(--ink);border-radius:99px;padding:5px 11px;font:600 11px var(--fb);cursor:pointer;margin:0 4px 4px 0}.mini:hover{border-color:var(--ink)}
+    input,select{width:100%;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 12px;font:14px var(--fb)}
+    input:focus,select:focus{outline:0;border-color:var(--ink)}.search{max-width:260px}
+    .field{margin-bottom:12px}.field label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:5px}
+    .formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.full{grid-column:1/-1}
+    .chk{display:flex;align-items:center;gap:9px;font-size:13px;margin:4px 0 14px}.chk input{width:auto}
+    .formactions{display:flex;flex-direction:column;gap:8px}
+    .split{display:grid;grid-template-columns:340px 1fr;gap:28px;align-items:start}.sticky{position:sticky;top:88px}
+    .match{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:12px 0}.match:last-child{border:0}
+    .match small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.chip{display:inline-block;font:600 18px var(--fh);color:var(--acc);min-width:46px}
+    .modalbg{display:none;position:fixed;inset:0;background:#000a;align-items:center;justify-content:center;padding:20px;z-index:20}
+    .modal{background:var(--card);border-radius:24px;padding:26px;width:min(520px,100%)}.modalfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+    .toast{display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:99px;font-size:13px;z-index:30}
+    .loginbox{max-width:440px;margin:70px auto;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:28px}
+    @media(max-width:860px){.hero,.cols,.split{grid-template-columns:1fr}.sticky{position:static}.bars{grid-template-columns:repeat(2,1fr)}#donorRows tr,#requestRows tr,#bankRows tr{grid-template-columns:1fr 1fr}}
+  </style>
+</head>
+<body>
+<header class="bar" id="topbar" style="display:none">
+  <div class="logo">Hemo<b>Link</b></div>
+  <nav class="nav">
+    <button class="active" data-page="dashboard">Overview</button>
+    <button data-page="banks">Blood Banks</button>
+    <button data-page="donors">Donors</button>
+    <button data-page="requests">Requests</button>
+    <button data-page="matching">Two-Tier Matching</button>
+    <button data-page="sms">SMS Gateway &amp; Logs</button>
+  </nav>
+  <div class="userpill">
+    <span id="userLabel"></span>
+    <button class="mini" onclick="logout()">Sign out</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="setupView" class="loginbox" style="display:none">
+    <p class="kicker">First-Time Production Setup</p>
+    <h2 style="font:600 30px var(--fh);margin:0 0 10px">Create Admin Account</h2>
+    <p class="sub" style="margin-bottom:16px">Your database is empty with zero sample records. Create your administrator account to begin.</p>
+    <div class="field"><label>Full Name</label><input id="setupName" placeholder="Dr. Ananya Verma"></div>
+    <div class="field"><label>Admin Email</label><input id="setupEmail" type="email" placeholder="admin@yourbloodbank.org"></div>
+    <div class="field"><label>Password (min 12 chars)</label><input id="setupPass" type="password" placeholder="••••••••"></div>
+    <div class="field"><label>Deployment bootstrap token (required in production)</label><input id="setupBootstrap" type="password" autocomplete="off"></div>
+    <button class="btn" style="width:100%" onclick="setupAdmin()">Create Admin &amp; Launch</button>
+  </section>
+
+  <section id="loginView" class="loginbox" style="display:none">
+    <p class="kicker">HemoLink Network</p>
+    <h2 style="font:600 32px var(--fh);margin:0 0 12px">Sign in</h2>
+    <p class="sub" style="margin-bottom:16px">Encrypted donor registry, live blood bank inventory, and SMS dispatch.</p>
+    <div class="field"><label>Email</label><input id="loginEmail" type="email"></div>
+    <div class="field"><label>Password</label><input id="loginPass" type="password" onkeydown="if(event.key==='Enter')login()"></div>
+    <button class="btn" style="width:100%" onclick="login()">Sign in</button>
+  </section>
+
+  <section class="page" id="dashboard">
+    <div class="hero">
+      <div>
+        <p class="kicker">Connected blood bank &amp; donor network</p>
+        <h2>Every drop,<br><em>connected.</em></h2>
+        <p class="lede">Check live blood bank inventory first, reserve units, and dispatch targeted SMS alerts to eligible nearby donors.</p>
+        <button class="btn" onclick="page('requests')">Create blood request</button>
+        <button class="btn secondary" onclick="page('banks')">Manage blood banks</button>
+      </div>
+      <div class="statrow">
+        <div><strong id="kDonors">0</strong><span>Registered donors</span></div>
+        <div><strong id="kElig">0</strong><span>Eligible &amp; consented</span></div>
+        <div><strong id="kUnits">0</strong><span>Blood bank units</span></div>
+        <div><strong id="kReqs">0</strong><span>Open requests</span></div>
+      </div>
+    </div>
+    <div class="cols">
+      <div><h3>Donors by blood group</h3><div class="bars" id="bars"></div></div>
+      <div><h3>Audit trail</h3><div id="act"></div></div>
+    </div>
+  </section>
+
+  <section class="page" id="banks">
+    <div class="phead">
+      <div><h2>Connected Blood Banks</h2><p>Manage blood bank stock directly or sync via HMAC webhook (<code>/api/v1/blood-banks/webhook/inventory</code>).</p></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn secondary" onclick="openModal('staffModal')">＋ Add staff login</button>
+        <button class="btn" onclick="openModal('bankModal')">＋ Connect blood bank</button>
+      </div>
+    </div>
+    <table><tbody id="bankRows"></tbody></table>
+  </section>
+
+  <section class="page" id="donors">
+    <div class="phead">
+      <div><h2>Donors</h2><p>Encrypted phone storage, informed consent, and 90-day cooldown tracking.</p></div>
+      <button class="btn" onclick="openModal('donorModal')">＋ Add donor</button>
+    </div>
+    <div class="tablehead"><h3>Register</h3><input class="search" id="ds" placeholder="Search name, group, PIN…" oninput="loadDonors()"></div>
+    <table><tbody id="donorRows"></tbody></table>
+  </section>
+
+  <section class="page" id="requests">
+    <div class="phead">
+      <div><h2>Blood Requests</h2><p>Hospital &amp; blood bank requirements.</p></div>
+      <button class="btn" onclick="openModal('requestModal')">＋ New request</button>
+    </div>
+    <div class="tablehead"><h3>Request register</h3><input class="search" id="rs" placeholder="Search ID, group, hospital…" oninput="loadRequests()"></div>
+    <table><tbody id="requestRows"></tbody></table>
+  </section>
+
+  <section class="page" id="matching">
+    <div class="phead"><div><h2>Two-Tier Matching</h2><p>Tier 1 checks connected blood bank stock; Tier 2 ranks eligible nearby donors.</p></div></div>
+    <div class="split">
+      <div class="panel sticky">
+        <div class="field"><label>Linked request</label><select id="mr" onchange="pickRequest()"></select></div>
+        <div class="formgrid">
+          <div class="field"><label>Blood group</label><select id="mg"><option>O+</option><option>O-</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option></select></div>
+          <div class="field"><label>Component</label><select id="mcomp"><option>PRBC</option><option>WB</option><option>PLT</option><option>FFP</option></select></div>
+        </div>
+        <div class="field"><label>PIN code</label><input id="mp" maxlength="6" placeholder="6-digit PIN"></div>
+        <label class="chk"><input type="checkbox" id="mx"> Include compatible groups</label>
+        <div class="formactions">
+          <button class="btn" onclick="runMatch()">Find stock &amp; donors</button>
+          <button class="btn secondary" onclick="notifyAllMatched()">Alert all matched donors</button>
+        </div>
+      </div>
+      <div>
+        <h3>Tier 1 · Connected Blood Bank Stock</h3>
+        <div id="bankMatches" class="panel" style="margin-bottom:20px">Run a search to check blood bank inventory.</div>
+        <h3>Tier 2 · Eligible Donors <small id="mc" class="sub"></small></h3>
+        <div id="donorMatches" class="panel">Run a search to list eligible donors.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="sms">
+    <div class="phead"><div><h2>SMS Gateway &amp; Logs</h2><p>Inbound webhook endpoint: <code>POST /api/v1/sms/webhook</code> (for MSG91 / Twilio).</p></div></div>
+    <div class="split">
+      <div class="panel" id="smsSimulator">
+        <h3>Development-only inbound simulator</h3>
+        <div class="field"><label>Sender 10-digit Phone</label><input id="smsPhone" placeholder="9876543210"></div>
+        <div class="field"><label>Inbound SMS Body</label><input id="smsBody" placeholder="YES HL-XXXXXX or REGISTER Name, O+, 462001"></div>
+        <button class="btn" onclick="sendWebhookSms()">Trigger Inbound SMS</button>
+      </div>
+      <div class="panel">
+        <h3>Message Delivery &amp; Reply Logs</h3>
+        <div id="smsLogs" class="sub">No messages yet.</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="modalbg" id="donorModal"><div class="modal"><h3>Add Donor</h3>
+  <div class="formgrid">
+    <div class="field"><label>Full name</label><input id="dn"></div>
+    <div class="field"><label>Blood group</label><select id="dg"><option>O+</option><option>O-</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option></select></div>
+    <div class="field"><label>PIN code</label><input id="dp" maxlength="6"></div>
+    <div class="field"><label>10-digit Phone</label><input id="dph"></div>
+    <div class="field full"><label>Last donated (optional)</label><input id="dl" type="date"></div>
+    <div class="field full"><label>Register at blood bank (optional bank ID; automatic for bank staff)</label><input id="dBankId" placeholder="BB-XXXXXX"></div>
+    <div class="field full"><label><input id="dConsent" type="checkbox"> Donor has explicitly provided informed consent to be contacted for blood donation requests.</label></div>
+    <p class="sub">New donors remain ineligible until authorized blood-bank staff verify medical clearance.</p>
+  </div>
+  <div class="modalfoot"><button class="btn secondary" onclick="closeModal('donorModal')">Cancel</button><button class="btn" onclick="addDonor()">Save donor</button></div>
+</div></div>
+
+<div class="modalbg" id="requestModal"><div class="modal"><h3>New Blood Request</h3>
+  <div class="formgrid">
+    <div class="field full"><label>Hospital / Ward</label><input id="rh"></div>
+    <div class="field"><label>Blood group</label><select id="rg"><option>O+</option><option>O-</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option></select></div>
+    <div class="field"><label>Component</label><select id="rc"><option>PRBC</option><option>WB</option><option>PLT</option><option>FFP</option></select></div>
+    <div class="field"><label>Units</label><input id="ru" type="number" min="1" max="20" value="1"></div>
+    <div class="field"><label>Urgency</label><select id="ri"><option>High</option><option>Critical</option><option>Normal</option></select></div>
+    <div class="field full"><label>Location &amp; 6-digit PIN</label><input id="rl" placeholder="City · 462001"></div>
+    <div class="field full"><label>Assign to blood bank (optional bank ID)</label><input id="rbank" placeholder="BB-XXXXXX"></div>
+  </div>
+  <div class="modalfoot"><button class="btn secondary" onclick="closeModal('requestModal')">Cancel</button><button class="btn" onclick="addRequest()">Save request</button></div>
+</div></div>
+
+<div class="modalbg" id="bankModal"><div class="modal"><h3>Connect Blood Bank</h3>
+  <div class="formgrid">
+    <div class="field full"><label>Blood Bank Name</label><input id="bn"></div>
+    <div class="field"><label>License No</label><input id="blic"></div>
+    <div class="field"><label>City</label><input id="bcity"></div>
+    <div class="field"><label>PIN Code</label><input id="bpin" maxlength="6"></div>
+    <div class="field"><label>Contact Phone</label><input id="bph"></div>
+  </div>
+  <div class="modalfoot"><button class="btn secondary" onclick="closeModal('bankModal')">Cancel</button><button class="btn" onclick="addBank()">Register &amp; Issue API Key</button></div>
+</div></div>
+
+<div class="modalbg" id="stockModal"><div class="modal"><h3>Update Bank Stock</h3>
+  <input type="hidden" id="sBankId">
+  <div class="formgrid">
+    <div class="field"><label>Blood Group</label><select id="sGroup"><option>O+</option><option>O-</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option></select></div>
+    <div class="field"><label>Component</label><select id="sComp"><option>PRBC</option><option>WB</option><option>PLT</option><option>FFP</option></select></div>
+    <div class="field full"><label>Units Available</label><input id="sUnits" type="number" min="0" value="0"></div>
+  </div>
+  <div class="modalfoot"><button class="btn secondary" onclick="closeModal('stockModal')">Cancel</button><button class="btn" onclick="saveStock()">Save Stock</button></div>
+</div></div>
+
+<div class="modalbg" id="staffModal"><div class="modal"><h3>Add Staff / Blood Bank User</h3>
+  <div class="formgrid">
+    <div class="field full"><label>Full Name</label><input id="uName"></div>
+    <div class="field full"><label>Email</label><input id="uEmail" type="email"></div>
+    <div class="field"><label>Password (min 12 chars)</label><input id="uPass" type="password"></div>
+    <div class="field"><label>Role</label><select id="uRole"><option value="blood_bank">blood_bank</option><option value="coordinator">coordinator</option><option value="admin">admin</option></select></div>
+    <div class="field full"><label>Linked Blood Bank ID (required for blood_bank role)</label><input id="uBankId" placeholder="e.g. BB-XXXXXX"></div>
+  </div>
+  <div class="modalfoot"><button class="btn secondary" onclick="closeModal('staffModal')">Cancel</button><button class="btn" onclick="createStaff()">Create User</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+let token = localStorage.getItem('hl_token') || '';
+let currentRole = '';
+let matchedDonors = [];
+const esc = value => String(value ?? '').replace(/[&<>\"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[ch]));
+
+function toast(msg) {
+  $('toast').textContent = msg;
+  $('toast').style.display = 'block';
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => $('toast').style.display = 'none', 3200);
+}
+
+async function api(path, opts = {}) {
+  const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
+  if (token) headers['Authorization'] = 'Bearer ' + token;
+  const res = await fetch(path, { ...opts, headers });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    if (res.status === 401 && token) logout();
+    throw new Error(data.detail || 'Request failed');
+  }
+  return data;
+}
+
+async function initAuth() {
+  if (token) {
+    try {
+      const r = await api('/api/v1/auth/me');
+      enterApp(r.user);
+      return;
+    } catch (_) {
+      token = '';
+      localStorage.removeItem('hl_token');
+    }
+  }
+  try {
+    const st = await api('/api/v1/auth/setup-status');
+    $('setupView').style.display = st.needs_setup ? 'block' : 'none';
+    $('loginView').style.display = st.needs_setup ? 'none' : 'block';
+  } catch (e) {
+    $('loginView').style.display = 'block';
+    toast('Backend not reachable. Start HemoLink and open http://localhost:8000');
+  }
+}
+
+async function setupAdmin() {
+  try {
+    const res = await api('/api/v1/auth/setup', {
+      method: 'POST',
+      body: JSON.stringify({ name: $('setupName').value, email: $('setupEmail').value, password: $('setupPass').value, bootstrap_token: $('setupBootstrap').value })
+    });
+    token = res.access_token;
+    localStorage.setItem('hl_token', token);
+    enterApp(res.user);
+  } catch (e) { toast(e.message); }
+}
+
+async function login() {
+  try {
+    const res = await api('/api/v1/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email: $('loginEmail').value, password: $('loginPass').value })
+    });
+    token = res.access_token;
+    localStorage.setItem('hl_token', token);
+    enterApp(res.user);
+  } catch (e) { toast(e.message); }
+}
+
+function enterApp(user) {
+  currentRole = user.role;
+  document.querySelectorAll('.nav button').forEach(b => { b.style.display = (user.role === 'blood_bank' && ['dashboard','matching','sms'].includes(b.dataset.page)) ? 'none' : ''; });
+  $('userLabel').textContent = `${user.name} (${user.role})`;
+  $('setupView').style.display = 'none';
+  $('loginView').style.display = 'none';
+  $('topbar').style.display = 'flex';
+  page(user.role === 'blood_bank' ? 'banks' : 'dashboard');
+}
+
+function logout() {
+  token = '';
+  localStorage.removeItem('hl_token');
+  $('topbar').style.display = 'none';
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  initAuth();
+}
+
+function page(id) {
+  document.querySelectorAll('.page').forEach(x => x.classList.toggle('active', x.id === id));
+  document.querySelectorAll('.nav button').forEach(x => x.classList.toggle('active', x.dataset.page === id));
+  if (id === 'dashboard') loadDashboard();
+  if (id === 'banks') loadBanks();
+  if (id === 'donors') loadDonors();
+  if (id === 'requests') loadRequests();
+  if (id === 'matching') loadMatchRequests();
+  if (id === 'sms') loadSmsLogs();
+}
+document.querySelectorAll('.nav button').forEach(b => b.onclick = () => page(b.dataset.page));
+function openModal(id) { $(id).style.display = 'flex'; }
+function closeModal(id) { $(id).style.display = 'none'; }
+
+async function loadDashboard() {
+  const d = await api('/api/v1/dashboard');
+  $('kDonors').textContent = d.kpis.total_donors;
+  $('kElig').textContent = d.kpis.eligible_donors;
+  $('kUnits').textContent = d.kpis.total_bank_units;
+  $('kReqs').textContent = d.kpis.open_requests;
+  const vals = Object.values(d.donors_by_group);
+  const max = Math.max(1, ...vals);
+  $('bars').innerHTML = Object.entries(d.donors_by_group).map(([g, c]) =>
+    `<div class="blood"><b>${g}</b><div class="track"><i style="width:${(c/max)*100}%"></i></div><small>${c} donors</small></div>`
+  ).join('');
+  $('act').innerHTML = d.audit_logs.map(a =>
+    `<div class="activity"><b>${esc(a.action)}</b> · ${esc(a.entity_type)} ${esc(a.entity_id)}<small>${a.created_at.slice(0,19).replace('T',' ')} · ${esc(a.actor_id)}</small></div>`
+  ).join('') || '<p class="sub">No activity recorded yet.</p>';
+}
+
+async function loadBanks() {
+  const d = await api('/api/v1/blood-banks');
+  $('bankRows').innerHTML = d.blood_banks.map(b => {
+    const inv = b.inventory.map(i => `<span class="tag">${esc(i.blood_group)} ${esc(i.component)}: ${i.units_available}u</span>`).join(' ') || '<small>No stock entered yet</small>';
+    return `<tr><td><b>${esc(b.name)}</b><br><small>${esc(b.id)} · Lic ${esc(b.license_no)}</small></td><td>${esc(b.city)} · ${esc(b.pin)}</td><td><span class="tag">${esc(b.status)}</span></td><td>${inv}</td><td><button class="mini" onclick="openStockModal('${esc(b.id)}')">Update stock</button><button class="mini" onclick="openCandidates('${esc(b.id)}')">Donor candidates</button></td></tr>`;
+  }).join('') || '<tr><td colspan="5">No blood banks connected yet. Click "Connect blood bank" to add one.</td></tr>';
+}
+
+function openStockModal(bankId) {
+  $('sBankId').value = bankId;
+  openModal('stockModal');
+}
+
+async function saveStock() {
+  try {
+    await api(`/api/v1/blood-banks/${$('sBankId').value}/inventory`, {
+      method: 'PUT',
+      body: JSON.stringify({ items: [{ blood_group: $('sGroup').value, component: $('sComp').value, units_available: +$('sUnits').value, units_reserved: 0 }] })
+    });
+    closeModal('stockModal');
+    loadBanks();
+    toast('Inventory updated.');
+  } catch (e) { toast(e.message); }
+}
+
+async function addBank() {
+  try {
+    const res = await api('/api/v1/blood-banks', {
+      method: 'POST',
+      body: JSON.stringify({ name: $('bn').value, license_no: $('blic').value, city: $('bcity').value, pin: $('bpin').value, contact_phone: $('bph').value })
+    });
+    closeModal('bankModal');
+    alert(`Blood bank registered (${res.id}).\nAPI Key (save now): ${res.api_key}\nWebhook secret (save now): ${res.webhook_secret}`);
+    loadBanks();
+  } catch (e) { toast(e.message); }
+}
+
+async function createStaff() {
+  try {
+    await api('/api/v1/auth/users', {
+      method: 'POST',
+      body: JSON.stringify({ name: $('uName').value, email: $('uEmail').value, password: $('uPass').value, role: $('uRole').value, blood_bank_id: $('uBankId').value || null })
+    });
+    closeModal('staffModal');
+    toast('Staff user created.');
+  } catch (e) { toast(e.message); }
+}
+
+
+let candidateBankId = '';
+
+async function openCandidates(bankId) {
+  candidateBankId = bankId;
+  openModal('candidateModal');
+  $('candidateRows').textContent = 'Loading candidates…';
+  try {
+    const d = await api(`/api/v1/blood-banks/${bankId}/donor-candidates`);
+    $('candidateRows').innerHTML = d.candidates.map(x => `
+      <div class="match">
+        <div><b>${esc(x.name)}</b> · ${esc(x.blood_group)}
+          <small>${esc(x.id)} · PIN ${esc(x.pin)} · ${esc(x.phone_masked)} · Request ${esc(x.request_id)}</small>
+          <small>Consent: ${x.consent_given ? 'yes' : 'no'} · Medical clearance: ${x.medical_cleared ? 'verified' : 'pending'}</small>
+        </div>
+        <div>
+          ${!x.medical_cleared && currentRole === 'blood_bank' ? `<button class="mini" onclick="clearDonor('${esc(x.id)}')">Verify clearance</button>` : ''}
+          ${x.medical_cleared && ['admin','blood_bank'].includes(currentRole) ? `<button class="mini" onclick="recordDonation('${esc(x.id)}')">Record donation</button>` : ''}
+        </div>
+      </div>`).join('') || '<p>No positive donor responses for this bank yet.</p>';
+  } catch (e) {
+    $('candidateRows').textContent = e.message;
+  }
+}
+
+async function loadDonors() {
+  const q = encodeURIComponent($('ds').value || '');
+  const d = await api('/api/v1/donors?q=' + q);
+  $('donorRows').innerHTML = d.donors.map(x => {
+    const st = x.opted_out ? ['Opted out', 'red'] : !x.available ? ['Unavailable', 'warn'] : !x.eligible ? ['Resting', 'warn'] : ['Eligible', ''];
+    return `<tr><td><b>${esc(x.name)}</b><br><small>${esc(x.id)}</small></td><td><b>${x.blood_group}</b></td><td>${esc(x.pin)}</td><td>${esc(x.phone_masked)}</td><td><span class="tag ${st[1]}">${st[0]}</span></td><td><button class="mini" onclick="toggleDonor('${esc(x.id)}',${!x.available})">${x.available?'Mark unavailable':'Mark available'}</button>${['admin','blood_bank'].includes(currentRole) ? `<button class="mini" onclick="recordDonation('${esc(x.id)}')">Record donation</button>` : ''}${['admin','blood_bank'].includes(currentRole) && x.consent_given && !x.medical_cleared ? `<button class="mini" onclick="clearDonor('${esc(x.id)}')">Verify clearance</button>` : ''}${['admin','coordinator'].includes(currentRole) && !x.registered_at_bank_id ? `<button class="mini" onclick="assignDonorToBank('${esc(x.id)}')">Assign bank</button>` : ''}</td></tr>`;
+  }).join('') || '<tr><td colspan="6">No donors registered yet.</td></tr>';
+}
+
+async function addDonor() {
+  try {
+    await api('/api/v1/donors', {
+      method: 'POST',
+      body: JSON.stringify({ name: $('dn').value, blood_group: $('dg').value, pin: $('dp').value, phone: $('dph').value, last_donated_at: $('dl').value || null, consent_given: $('dConsent').checked, blood_bank_id: $('dBankId').value.trim() || null })
+    });
+    closeModal('donorModal');
+    loadDonors();
+    toast('Donor registered with encrypted phone.');
+  } catch (e) { toast(e.message); }
+}
+
+
+async function assignDonorToBank(donorId) {
+  const bankId = prompt('Enter the active HemoLink blood bank ID (BB-XXXXXX):');
+  if (!bankId) return;
+  try {
+    await api(`/api/v1/donors/${donorId}/bank`, { method: 'PATCH', body: JSON.stringify({ blood_bank_id: bankId.trim() }) });
+    toast('Donor assigned to blood bank.');
+    loadDonors();
+  } catch (e) { toast(e.message); }
+}
+
+async function toggleDonor(id, available) {
+  await api(`/api/v1/donors/${id}/availability`, { method: 'PATCH', body: JSON.stringify({ available }) });
+  loadDonors();
+}
+
+async function recordDonation(id) {
+  await api(`/api/v1/donors/${id}/record-donation`, { method: 'POST', body: JSON.stringify({}) });
+  loadDonors();
+  toast('90-day cooldown started.');
+  if (candidateBankId) openCandidates(candidateBankId);
+}
+
+async function clearDonor(id) {
+  if (!confirm('Confirm that required medical screening has been completed by authorized blood-bank staff?')) return;
+  await api(`/api/v1/donors/${id}/medical-clearance`, { method: 'PATCH', body: JSON.stringify({ medical_cleared: true }) });
+  loadDonors();
+  toast('Medical clearance recorded.');
+  if (candidateBankId) openCandidates(candidateBankId);
+}
+
+async function loadRequests() {
+  const q = encodeURIComponent($('rs').value || '');
+  const d = await api('/api/v1/requests?q=' + q);
+  $('requestRows').innerHTML = d.requests.map(r => {
+    const open = !['Fulfilled', 'Closed'].includes(r.status);
+    return `<tr><td><b>${esc(r.id)}</b></td><td><b>${esc(r.blood_group)}</b><br><small>${esc(r.component)}</small></td><td>${esc(r.hospital_name)}<br><small>${esc(r.location)}</small></td><td>${r.units_required}u<br><small>${r.units_reserved_from_bank} bank</small></td><td><span class="tag ${r.urgency==='Critical'?'red':r.urgency==='High'?'warn':''}">${r.urgency}</span></td><td>${r.yes}/${r.units_required} YES<br><small>${r.notified} alerted</small></td><td><span class="tag">${esc(r.status)}</span></td><td>${open ? (currentRole === 'blood_bank' ? (r.status !== 'Bank Reserved' ? `<button class="mini" onclick="reserveRequestForBank('${esc(r.id)}','${esc(r.blood_group)}','${esc(r.component)}','${esc(r.blood_bank_id || '')}')">Reserve 1 unit</button>` : '—') : `${['Searching','Notified'].includes(r.status) ? `<button class="mini" onclick="findFor('${esc(r.id)}')">Match</button>` : ''}${['Donors Found','Bank Reserved'].includes(r.status) ? `<button class="mini" onclick="setReqStatus('${esc(r.id)}','Fulfilled')">Fulfill</button>` : ''}<button class="mini" onclick="setReqStatus('${esc(r.id)}','Closed')">Close</button>`) : '—'}</td></tr>`;
+  }).join('') || '<tr><td colspan="8">No blood requests yet.</td></tr>';
+}
+
+async function addRequest() {
+  try {
+    await api('/api/v1/requests', {
+      method: 'POST',
+      body: JSON.stringify({ hospital_name: $('rh').value, blood_group: $('rg').value, component: $('rc').value, units_required: +$('ru').value, urgency: $('ri').value, location: $('rl').value, blood_bank_id: $('rbank').value.trim() || null })
+    });
+    closeModal('requestModal');
+    loadRequests();
+    toast('Request created.');
+  } catch (e) { toast(e.message); }
+}
+
+
+async function reserveRequestForBank(requestId, bloodGroup, component, bankId) {
+  if (!bankId) return toast('This request is not assigned to a blood bank.');
+  try {
+    await api(`/api/v1/blood-banks/${bankId}/reserve`, {
+      method: 'POST',
+      body: JSON.stringify({ request_id: requestId, blood_group: bloodGroup, component, units: 1 })
+    });
+    toast('One unit reserved. The coordinator can track the remaining quantity.');
+    loadRequests();
+  } catch (e) { toast(e.message); }
+}
+
+async function setReqStatus(id, status) {
+  await api(`/api/v1/requests/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) });
+  loadRequests();
+}
+
+async function loadMatchRequests() {
+  const d = await api('/api/v1/requests');
+  const open = d.requests.filter(r => !['Fulfilled', 'Closed'].includes(r.status));
+  $('mr').innerHTML = '<option value="">— Manual search —</option>' + open.map(r => `<option value="${esc(r.id)}" data-g="${esc(r.blood_group)}" data-c="${esc(r.component)}" data-p="${r.pin}">${esc(r.id)} · ${esc(r.blood_group)} ${esc(r.component)} · ${esc(r.hospital_name)}</option>`).join('');
+}
+
+function findFor(id) {
+  page('matching');
+  setTimeout(() => { $('mr').value = id; pickRequest(); }, 150);
+}
+
+function pickRequest() {
+  const opt = $('mr').selectedOptions[0];
+  if (opt && opt.dataset.g) {
+    $('mg').value = opt.dataset.g;
+    $('mcomp').value = opt.dataset.c;
+    if (/^\d{6}$/.test(opt.dataset.p)) $('mp').value = opt.dataset.p;
+  }
+  runMatch();
+}
+
+async function runMatch() {
+  try {
+    const rid = $('mr').value;
+    const params = new URLSearchParams({
+      blood_group: $('mg').value,
+      component: $('mcomp').value,
+      pin: $('mp').value,
+      include_compatible: $('mx').checked,
+      ...(rid ? { request_id: rid } : {})
+    });
+    const d = await api('/api/v1/requests/match?' + params.toString());
+    $('bankMatches').innerHTML = d.blood_banks.length ? d.blood_banks.map(b =>
+      `<div class="match"><div><span class="chip">${b.blood_group}</span><b>${esc(b.name)}</b><small>${b.units_available} units (${b.component}) · PIN ${esc(b.pin)}</small></div><div>${rid ? `<button class="btn" onclick="reserveBank('${b.blood_bank_id}','${b.blood_group}','${b.component}')">Reserve 1 unit</button>` : '<span class="tag">In stock</span>'}</div></div>`
+    ).join('') : 'No matching blood bank stock found.';
+
+    matchedDonors = d.donors.map(x => x.id);
+    $('mc').textContent = `${d.donors.length} eligible · ${d.excluded_donors} excluded`;
+    $('donorMatches').innerHTML = d.donors.length ? d.donors.map(x =>
+      `<div class="match"><div><span class="chip">${x.blood_group}</span><b>${esc(x.name)}</b><small>${esc(x.id)} · PIN ${esc(x.pin)} · ${esc(x.phone_masked)}</small></div><div>${x.alert_status ? `<span class="tag">${x.alert_status}</span>` : rid ? `<button class="btn" onclick="notifyOne('${esc(x.id)}')">Send SMS</button>` : '<span class="tag">Eligible</span>'}</div></div>`
+    ).join('') : 'No eligible donors found.';
+  } catch (e) { toast(e.message); }
+}
+
+async function reserveBank(bankId, bg, comp) {
+  const rid = $('mr').value;
+  if (!rid) return;
+  try {
+    await api(`/api/v1/blood-banks/${bankId}/reserve`, {
+      method: 'POST',
+      body: JSON.stringify({ request_id: rid, blood_group: bg, component: comp, units: 1 })
+    });
+    toast('1 unit reserved from blood bank.');
+    runMatch();
+  } catch (e) { toast(e.message); }
+}
+
+async function notifyOne(donorId) {
+  const rid = $('mr').value;
+  if (!rid) return toast('Select a request first.');
+  await api(`/api/v1/requests/${rid}/notify`, { method: 'POST', body: JSON.stringify({ donor_ids: [donorId] }) });
+  toast('SMS alert queued.');
+  runMatch();
+}
+
+async function notifyAllMatched() {
+  const rid = $('mr').value;
+  if (!rid) return toast('Select a request first.');
+  const res = await api(`/api/v1/requests/${rid}/notify`, { method: 'POST', body: JSON.stringify({ donor_ids: matchedDonors }) });
+  toast(`${res.sent_count} SMS alert(s) queued.`);
+  runMatch();
+}
+
+async function sendWebhookSms() {
+  const res = await api('/api/v1/sms/webhook', {
+    method: 'POST',
+    body: JSON.stringify({ from_phone: $('smsPhone').value, body: $('smsBody').value })
+  });
+  toast('Reply: ' + res.reply);
+  loadSmsLogs();
+}
+
+async function loadSmsLogs() {
+  const cfg = await api('/api/v1/sms/config');
+  $('smsSimulator').style.display = cfg.simulator_enabled ? 'block' : 'none';
+  const d = await api('/api/v1/sms/logs');
+  $('smsLogs').innerHTML = d.logs.map(l =>
+    `<div class="match"><div><b>${esc(l.direction.toUpperCase())}</b> · ${esc(l.phone_masked)} ${l.request_id ? '· '+esc(l.request_id) : ''}<small>${esc(l.body)}</small></div><small>${l.created_at.slice(11,19)}</small></div>`
+  ).join('') || 'No SMS logs yet.';
+}
+
+initAuth();
+</script>
+
+<div class="modalbg" id="candidateModal"><div class="modal">
+  <h3>Donor candidates</h3>
+  <p class="sub">Only donors who replied YES to an open request assigned to this blood bank appear here. Verify medical clearance before treating a donor as eligible.</p>
+  <div id="candidateRows" class="sub">Loading candidates…</div>
+  <div class="modalfoot"><button class="btn secondary" onclick="closeModal('candidateModal')">Close</button></div>
+</div></div>
+</body>
+</html>

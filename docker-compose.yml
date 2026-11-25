@@ -1,0 +1,39 @@
+services:
+  hemolink:
+    build: .
+    env_file:
+      - .env
+    environment:
+      HEMOLINK_ENV: production
+    expose:
+      - "8000"
+    volumes:
+      - hemolink_data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  caddy:
+    image: caddy:2
+    environment:
+      HEMOLINK_DOMAIN: ${HEMOLINK_DOMAIN:?Set HEMOLINK_DOMAIN in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      hemolink:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  hemolink_data:
+  caddy_data:
+  caddy_config:
